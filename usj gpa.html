@@ -1,0 +1,687 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#222b3b">
+<title>USJ Management GPA Calculator</title>
+<style>
+:root{
+--bg:#e0e5ec;--card:#e0e5ec;--text:#26344a;--muted:#718096;
+--blue:#4776e6;--purple:#805ad5;
+--shadow:7px 7px 16px #bec4cc,-7px -7px 16px #fff;
+--inset:inset 4px 4px 8px #bec4cc,inset -4px -4px 8px #fff;
+--line:rgba(120,130,150,.18)
+}
+body.dark{
+--bg:#222b3b;--card:#222b3b;--text:#edf2f7;--muted:#a0aec0;
+--shadow:7px 7px 16px #19202c,-7px -7px 16px #303b50;
+--inset:inset 4px 4px 8px #19202c,inset -4px -4px 8px #303b50;
+--line:rgba(255,255,255,.09)
+}
+*{box-sizing:border-box}
+body{margin:0;padding:17px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.3s}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1150px;margin:auto}
+.header{padding:27px;border-radius:24px;color:white;background:linear-gradient(120deg,#4776e6,#805ad5);box-shadow:0 10px 25px #4776e644;position:relative;overflow:hidden;animation:pop .5s}
+.header h1{margin:0 0 9px;font-size:clamp(22px,4vw,32px)}
+.header p{margin:4px 0;font-size:13px;opacity:.9}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dark-btn{background:#ffffff25;color:white;border:1px solid #ffffff66;padding:10px 13px;border-radius:12px}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border-radius:22px;padding:21px;box-shadow:var(--shadow);border:1px solid var(--line);min-width:0;margin-top:19px}
+.section-title{font-size:18px;font-weight:800;margin:0 0 15px}
+.muted,.note{color:var(--muted)}
+.note{font-size:12px;line-height:1.6}
+.dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-top:20px}
+.metric{display:flex;flex-direction:column;gap:8px}
+.metric-label{font-size:11px;color:var(--muted);font-weight:bold;text-transform:uppercase;letter-spacing:.5px}
+.metric-value{font-size:28px;font-weight:850}
+.metric-sub{font-size:12px;color:var(--muted)}
+.cgpa-card{display:flex;align-items:center;justify-content:space-around;gap:12px;flex-wrap:wrap}
+.ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#805ad5 0deg,#cbd5e0 0deg);position:relative;flex-shrink:0}
+.ring:before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}
+.ring-inner{position:relative;text-align:center}
+.ring-inner strong{font-size:25px;display:block}
+.ring-inner span{font-size:10px;color:var(--muted)}
+.class-badge{display:inline-block;padding:8px 13px;border-radius:30px;background:linear-gradient(120deg,#4776e6,#805ad5);color:white;font-size:12px;font-weight:bold;margin-top:10px}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px}
+.info-box{padding:13px;border-radius:15px;box-shadow:var(--inset)}
+.info-box span{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.info-box strong{font-size:17px}
+.semester-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.sem-tab{border:0;background:var(--card);color:var(--text);border-radius:13px;padding:12px 5px;box-shadow:var(--shadow)}
+.sem-tab strong{display:block;font-size:13px}
+.sem-tab small{display:block;font-size:10px;color:var(--muted);margin-top:5px}
+.sem-tab.active{background:linear-gradient(120deg,#4776e6,#805ad5);color:white}
+.sem-tab.active small{color:white}
+.year-label{grid-column:1/-1;font-size:11px;font-weight:bold;color:var(--muted);margin-top:7px}
+.sem-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sem-gpa{font-size:24px;font-weight:850;color:var(--blue)}
+.subject-head,.subject-row{display:grid;grid-template-columns:minmax(120px,2fr) 85px 100px 110px 65px;gap:10px;align-items:center}
+.subject-head{font-size:11px;text-transform:uppercase;font-weight:bold;color:var(--muted);padding:10px 8px}
+.subject-row{padding:12px 8px;margin-bottom:11px;border-radius:15px;box-shadow:var(--inset);animation:pop .3s}
+.field{width:100%;min-width:0;border:0;outline:0;background:var(--card);color:var(--text);border-radius:10px;padding:12px 9px;box-shadow:var(--inset)}
+.field:focus{outline:2px solid #718df1}
+.field::placeholder{color:var(--muted)}
+.delete-btn{border:0;background:#e75d70;color:white;border-radius:10px;padding:11px 7px;font-weight:bold}
+.add-btn,.main-btn{border:0;border-radius:13px;padding:12px 17px;background:linear-gradient(120deg,#4776e6,#805ad5);color:white;font-weight:bold;box-shadow:0 5px 12px #4776e633}
+.secondary-btn{border:0;border-radius:12px;padding:11px 14px;background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.empty{text-align:center;padding:30px 12px;color:var(--muted);border-radius:16px;box-shadow:var(--inset)}
+.sem-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:17px}
+.sem-summary .info-box strong{font-size:15px}
+.chart-wrap{height:260px;width:100%;margin-top:12px}
+canvas{width:100%;height:100%;display:block}
+.target-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.target-result{margin-top:17px;padding:17px;border-radius:17px;box-shadow:var(--inset)}
+.target-result strong{font-size:23px;display:block;margin:7px 0}
+.good{color:#16a36a}.bad{color:#e05260}
+.scale-table{width:100%;border-collapse:collapse;font-size:13px}
+.scale-table th,.scale-table td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}
+.scale-table th{color:var(--muted);font-size:11px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:760px){
+body{padding:11px}.header{padding:20px}
+.dashboard{grid-template-columns:1fr 1fr}
+.dashboard .cgpa-card{grid-column:1/-1}
+.subject-head,.subject-row{grid-template-columns:minmax(0,1fr) 60px 72px 76px 43px;gap:6px}
+.subject-row{padding:10px 5px}
+.field{padding:10px 5px;font-size:12px}
+.delete-btn{padding:10px 4px}
+.subject-head{font-size:9px;padding:8px 4px}
+.sem-summary{grid-template-columns:1fr 1fr}
+}
+@media(max-width:430px){.card{padding:15px}.metric-value{font-size:23px}.target-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="header">
+<div class="header-top">
+<div>
+<h1>USJ Management GPA Calculator</h1>
+<p>University of Sri Jayewardenepura</p>
+<p>Faculty of Management Studies and Commerce</p>
+<p>Management Degree Programme</p>
+</div>
+<button class="dark-btn" id="darkButton">🌙 Dark</button>
+</div>
+</header>
+
+<section class="dashboard">
+<div class="card cgpa-card">
+<div>
+<div class="metric-label">Overall CGPA</div>
+<div class="metric-value" id="overallCGPA">0.00</div>
+<div class="metric-sub">Out of 4.00</div>
+<div><span class="class-badge" id="degreeClass">No GPA yet</span></div>
+</div>
+<div class="ring" id="progressRing">
+<div class="ring-inner"><strong id="ringValue">0%</strong><span>CGPA progress</span></div>
+</div>
+</div>
+<div class="card metric">
+<span class="metric-label">GPA Credits</span>
+<strong class="metric-value" id="totalCredits">0</strong>
+<span class="metric-sub">Credits with grades</span>
+</div>
+<div class="card metric">
+<span class="metric-label">Quality Points</span>
+<strong class="metric-value" id="qualityPoints">0.00</strong>
+<span class="metric-sub">Credits × Grade Points</span>
+</div>
+</section>
+
+<section class="card">
+<h2 class="section-title">Academic Progress</h2>
+<div class="info-grid">
+<div class="info-box"><span>Completed semesters</span><strong id="completedSemesters">0 / 8</strong></div>
+<div class="info-box"><span>Remaining GPA credits</span><strong id="remainingCredits">120</strong></div>
+</div>
+</section>
+
+<section class="card">
+<div class="sem-header">
+<div><h2 class="section-title" style="margin-bottom:5px">Semester GPA Calculator</h2><div class="muted" style="font-size:12px">Add subjects and update grades automatically.</div></div>
+<button class="secondary-btn" id="clearSemester">Clear Semester</button>
+</div>
+
+<div class="semester-tabs" id="semesterTabs">
+<div class="year-label">YEAR 1</div>
+<button class="sem-tab active" data-sem="0"><strong>Sem 1</strong><small>Empty</small></button>
+<button class="sem-tab" data-sem="1"><strong>Sem 2</strong><small>Empty</small></button>
+<div class="year-label">YEAR 2</div>
+<button class="sem-tab" data-sem="2"><strong>Sem 3</strong><small>Empty</small></button>
+<button class="sem-tab" data-sem="3"><strong>Sem 4</strong><small>Empty</small></button>
+<div class="year-label">YEAR 3</div>
+<button class="sem-tab" data-sem="4"><strong>Sem 5</strong><small>Empty</small></button>
+<button class="sem-tab" data-sem="5"><strong>Sem 6</strong><small>Empty</small></button>
+<div class="year-label">YEAR 4</div>
+<button class="sem-tab" data-sem="6"><strong>Sem 7</strong><small>Empty</small></button>
+<button class="sem-tab" data-sem="7"><strong>Sem 8</strong><small>Empty</small></button>
+</div>
+
+<div class="sem-header">
+<div><h3 id="selectedSemester" style="margin:0 0 5px">Semester 1</h3><span class="muted" style="font-size:12px">Current semester GPA</span></div>
+<div class="sem-gpa" id="semesterGPA">— GPA</div>
+</div>
+
+<div style="overflow-x:auto;margin-top:15px">
+<div style="min-width:520px">
+<div class="subject-head">
+<span>Subject name</span><span>Credits</span><span>Marks</span><span>Grade</span><span>Delete</span>
+</div>
+<div id="subjectList"></div>
+</div>
+</div>
+
+<div class="actions"><button class="add-btn" id="addSubject">＋ Add Subject</button></div>
+
+<div class="sem-summary">
+<div class="info-box"><span>Total semester credits</span><strong id="semCredits">0</strong></div>
+<div class="info-box"><span>GPA-counted credits</span><strong id="semGPACredits">0</strong></div>
+<div class="info-box"><span>Quality points</span><strong id="semPoints">0.00</strong></div>
+<div class="info-box"><span>Subjects</span><strong id="semSubjects">0</strong></div>
+<div class="info-box"><span>Subjects with grades</span><strong id="gradedSubjects">0</strong></div>
+<div class="info-box"><span>Subjects pending grades</span><strong id="pendingSubjects">0</strong></div>
+</div>
+
+<p class="note">Total semester credits includes every subject, even if its grade is not entered yet. GPA-counted credits includes only subjects with a grade and credits above zero. Subjects with 0 credits are excluded from GPA.</p>
+</section>
+
+<section class="card">
+<h2 class="section-title">GPA Performance Graph</h2>
+<p class="note">Your semester GPA changes throughout your degree.</p>
+<div class="chart-wrap"><canvas id="gpaChart"></canvas></div>
+</section>
+
+<section class="card">
+<h2 class="section-title">🎯 Target CGPA Calculator</h2>
+<p class="note">Calculate the average GPA needed in your remaining degree credits.</p>
+<div class="target-grid">
+<div><label class="metric-label" for="targetCGPA">Target CGPA</label>
+<select class="field" id="targetCGPA">
+<option value="4.00">4.00 – Maximum CGPA</option>
+<option value="3.70" selected>3.70 – First Class / Batch Top Target</option>
+<option value="3.30">3.30 – Second Upper</option>
+<option value="3.00">3.00 – Second Lower</option>
+</select></div>
+<div><label class="metric-label" for="degreeCredits">Total Degree Credits</label>
+<input class="field" type="number" id="degreeCredits" value="120" min="1"></div>
+</div>
+<div class="target-result" id="targetResult">
+<span class="metric-label">Required average GPA</span><strong>Enter your results</strong>
+<span class="note">Your target calculation will appear here.</span>
+</div>
+<p class="note">Required average GPA = (Target CGPA × Total Degree Credits − Current Quality Points) ÷ Remaining Credits. This assumes all degree credits count towards the final CGPA.</p>
+</section>
+
+<section class="card">
+<h2 class="section-title">University Grade Scale</h2>
+<div style="overflow-x:auto">
+<table class="scale-table">
+<thead><tr><th>Marks</th><th>Grade</th><th>Grade Point</th></tr></thead>
+<tbody id="gradeTable"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<h2 class="section-title">Data Management</h2>
+<p class="note">Your information is saved automatically in this browser.</p>
+<div class="actions">
+<button class="secondary-btn" id="exportData">Export Backup</button>
+<button class="secondary-btn" id="importData">Import Backup</button>
+<button class="secondary-btn" id="resetAll" style="color:#e05260">Reset All Data</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<p class="note" id="saveStatus">✓ Automatically saved.</p>
+</section>
+
+<footer class="footer">USJ Management GPA Calculator · University of Sri Jayewardenepura<br>Personal academic planning tool. Verify official results with the university.</footer>
+</div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const grades=[
+{min:85,max:100,grade:"A+",point:4},
+{min:70,max:84,grade:"A",point:4},
+{min:65,max:69,grade:"A-",point:3.7},
+{min:60,max:64,grade:"B+",point:3.3},
+{min:55,max:59,grade:"B",point:3},
+{min:50,max:54,grade:"B-",point:2.7},
+{min:45,max:49,grade:"C+",point:2.3},
+{min:40,max:44,grade:"C",point:2},
+{min:35,max:39,grade:"C-",point:1.7},
+{min:30,max:34,grade:"D+",point:1.3},
+{min:25,max:29,grade:"D",point:1},
+{min:0,max:24,grade:"F",point:0}
+];
+
+const STORAGE_KEY="usjManagementGPA_v2";
+
+let state={
+semesters:Array.from({length:8},()=>[]),
+selected:0,dark:false,degreeCredits:120,target:"3.70"
+};
+
+function saveData(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+$("saveStatus").textContent="✓ Your data is saved automatically.";
+}catch(e){
+$("saveStatus").textContent="Unable to save. Browser storage may be full.";
+}
+}
+
+function loadData(){
+try{
+let raw=localStorage.getItem(STORAGE_KEY);
+// Recover the previous app version automatically.
+if(!raw)raw=localStorage.getItem("usjManagementGPA_v1");
+if(!raw)return;
+const data=JSON.parse(raw);
+if(!data||!Array.isArray(data.semesters))return;
+state.semesters=Array.from({length:8},(_,i)=>
+Array.isArray(data.semesters[i])?data.semesters[i].map(s=>({
+name:String(s.name||""),
+credits:Math.max(0,Number(s.credits)||0),
+marks:s.marks??"",
+grade:grades.some(g=>g.grade===s.grade)?s.grade:""
+})):[]);
+state.selected=Math.max(0,Math.min(7,Number(data.selected)||0));
+state.dark=!!data.dark;
+state.degreeCredits=Math.max(1,Number(data.degreeCredits)||120);
+state.target=["4.00","3.70","3.30","3.00"].includes(String(data.target))?String(data.target):"3.70";
+}catch(e){console.error(e)}
+}
+
+function gradeFromMarks(value){
+if(value===""||value===null)return "";
+const n=Number(value);
+if(!Number.isFinite(n)||n<0||n>100)return "";
+const g=grades.find(g=>n>=g.min&&n<=g.max);
+return g?g.grade:"";
+}
+
+function pointFor(grade){
+const g=grades.find(g=>g.grade===grade);
+return g?g.point:null;
+}
+
+function getClass(gpa){
+if(gpa===null)return "No GPA yet";
+if(gpa>=3.7)return "First Class";
+if(gpa>=3.3)return "Second Upper";
+if(gpa>=3)return "Second Lower";
+if(gpa>=2)return "Pass";
+return "Below Pass";
+}
+
+// Separate total credits from credits actually used in GPA.
+function calculateSemester(index){
+const subjects=state.semesters[index];
+let totalCredits=0,gpaCredits=0,points=0,graded=0,pending=0;
+
+subjects.forEach(s=>{
+const c=Math.max(0,Number(s.credits)||0);
+totalCredits+=c;
+
+const gp=pointFor(s.grade);
+
+if(c>0&&gp!==null){
+gpaCredits+=c;
+points+=c*gp;
+graded++;
+}else if(c>0){
+pending++;
+}
+});
+
+return {
+totalCredits,gpaCredits,points,
+gpa:gpaCredits>0?points/gpaCredits:null,
+graded,pending,totalSubjects:subjects.length
+};
+}
+
+function calculateOverall(){
+let totalCredits=0,gpaCredits=0,points=0,completed=0;
+state.semesters.forEach((_,i)=>{
+const s=calculateSemester(i);
+totalCredits+=s.totalCredits;
+gpaCredits+=s.gpaCredits;
+points+=s.points;
+if(s.gpaCredits>0)completed++;
+});
+return {totalCredits,gpaCredits,points,gpa:gpaCredits>0?points/gpaCredits:null,completed};
+}
+
+function renderTabs(){
+document.querySelectorAll(".sem-tab").forEach(btn=>{
+const i=Number(btn.dataset.sem);
+const r=calculateSemester(i);
+btn.classList.toggle("active",i===state.selected);
+btn.querySelector("small").textContent=r.gpa===null?
+(r.totalCredits>0?"Pending":"Empty"):r.gpa.toFixed(2)+" GPA";
+});
+}
+
+// Render rows using stable subject IDs, not changing array indexes.
+function renderSubjects(){
+const list=$("subjectList");
+list.innerHTML="";
+const subjects=state.semesters[state.selected];
+
+if(subjects.length===0){
+const empty=document.createElement("div");
+empty.className="empty";
+empty.innerHTML="📚<br><br><strong>No subjects added yet</strong><p class='note'>Press Add Subject to enter your first subject.</p>";
+list.appendChild(empty);
+return;
+}
+
+subjects.forEach(subject=>{
+const row=document.createElement("div");
+row.className="subject-row";
+row.dataset.subjectId=subject.id;
+
+const name=document.createElement("input");
+name.className="field";
+name.type="text";
+name.placeholder="Subject name";
+name.value=subject.name;
+name.maxLength=100;
+name.addEventListener("input",()=>{
+subject.name=name.value;
+saveData();
+});
+
+const credits=document.createElement("input");
+credits.className="field";
+credits.type="number";
+credits.min="0";
+credits.step="1";
+credits.placeholder="0";
+credits.value=subject.credits;
+credits.addEventListener("input",()=>{
+subject.credits=Math.max(0,Number(credits.value)||0);
+refreshCalculations();
+});
+
+const marks=document.createElement("input");
+marks.className="field";
+marks.type="number";
+marks.min="0";
+marks.max="100";
+marks.step="1";
+marks.placeholder="Marks";
+marks.value=subject.marks;
+marks.addEventListener("input",()=>{
+subject.marks=marks.value;
+subject.grade=gradeFromMarks(marks.value);
+grade.value=subject.grade;
+refreshCalculations();
+});
+
+const grade=document.createElement("select");
+grade.className="field";
+grade.innerHTML='<option value="">Grade</option>'+grades.map(g=>
+`<option value="${g.grade}">${g.grade} (${g.point.toFixed(2)})</option>`
+).join("");
+grade.value=subject.grade;
+
+grade.addEventListener("change",()=>{
+subject.grade=grade.value;
+subject.marks="";
+marks.value="";
+refreshCalculations();
+});
+
+const del=document.createElement("button");
+del.className="delete-btn";
+del.textContent="✕";
+del.title="Delete subject";
+del.addEventListener("click",()=>{
+if(!confirm("Delete this subject?"))return;
+const i=state.semesters[state.selected].findIndex(s=>s.id===subject.id);
+if(i!==-1)state.semesters[state.selected].splice(i,1);
+renderAll();
+});
+
+row.append(name,credits,marks,grade,del);
+list.appendChild(row);
+});
+}
+
+function refreshCalculations(){
+const sem=calculateSemester(state.selected);
+const all=calculateOverall();
+
+$("semesterGPA").textContent=sem.gpa===null?"— GPA":sem.gpa.toFixed(2)+" GPA";
+$("semCredits").textContent=sem.totalCredits.toFixed(1).replace(/\.0$/,"");
+$("semGPACredits").textContent=sem.gpaCredits.toFixed(1).replace(/\.0$/,"");
+$("semPoints").textContent=sem.points.toFixed(2);
+$("semSubjects").textContent=sem.totalSubjects;
+$("gradedSubjects").textContent=sem.graded;
+$("pendingSubjects").textContent=sem.pending;
+
+$("overallCGPA").textContent=all.gpa===null?"0.00":all.gpa.toFixed(2);
+$("totalCredits").textContent=all.gpaCredits.toFixed(1).replace(/\.0$/,"");
+$("qualityPoints").textContent=all.points.toFixed(2);
+$("degreeClass").textContent=getClass(all.gpa);
+$("completedSemesters").textContent=all.completed+" / 8";
+
+const percent=all.gpa===null?0:all.gpa/4*100;
+$("ringValue").textContent=percent.toFixed(0)+"%";
+$("progressRing").style.background=
+`conic-gradient(#667eea 0deg,#805ad5 ${percent*3.6}deg,#cbd5e0 ${percent*3.6}deg 360deg)`;
+
+const remaining=Math.max(0,state.degreeCredits-all.gpaCredits);
+$("remainingCredits").textContent=remaining.toFixed(1).replace(/\.0$/,"");
+
+renderTabs();
+renderTarget();
+drawChart();
+saveData();
+}
+
+function selectSemester(index){
+state.selected=index;
+$("selectedSemester").textContent="Semester "+(index+1);
+renderSubjects();
+refreshCalculations();
+}
+
+$("semesterTabs").addEventListener("click",e=>{
+const btn=e.target.closest(".sem-tab");
+if(btn)selectSemester(Number(btn.dataset.sem));
+});
+
+$("addSubject").addEventListener("click",()=>{
+const subject={
+id:"sub_"+Date.now()+"_"+Math.random().toString(36).slice(2),
+name:"",credits:0,marks:"",grade:""
+};
+state.semesters[state.selected].push(subject);
+renderSubjects();
+refreshCalculations();
+const inputs=$("subjectList").querySelectorAll("input");
+if(inputs.length)inputs[inputs.length-3].focus();
+});
+
+$("clearSemester").addEventListener("click",()=>{
+if(!state.semesters[state.selected].length)return;
+if(confirm("Clear all subjects in this semester?")){
+state.semesters[state.selected]=[];
+renderAll();
+}
+});
+
+function renderTarget(){
+const all=calculateOverall();
+const target=Number(state.target);
+const total=Math.max(1,Number(state.degreeCredits)||120);
+const remaining=total-all.gpaCredits;
+const box=$("targetResult");
+
+if(remaining<-.000001){
+box.innerHTML='<span class="metric-label">Target result</span><strong class="bad">Credit limit exceeded</strong><span class="note">GPA-counted credits exceed the degree credit total. Check your entries.</span>';
+return;
+}
+
+const left=Math.max(0,remaining);
+const required=(target*total-all.points)/left;
+const highest=(all.points+left*4)/total;
+
+if(left<=.000001){
+const final=all.points/total;
+box.innerHTML=`<span class="metric-label">Final projected CGPA</span><strong class="${final>=target?"good":"bad"}">${final.toFixed(3)}</strong><span class="note">${final>=target?"Target achieved.":"Target not achieved."}</span>`;
+return;
+}
+
+if(required>4.000001){
+box.innerHTML=`<span class="metric-label">Required average GPA</span><strong class="bad">Not achievable</strong><span class="note">Required GPA: ${required.toFixed(3)}. This is above the maximum 4.00.</span><br><br><span class="metric-label">Highest possible final CGPA</span><strong class="good">${highest.toFixed(3)} / 4.00</strong>`;
+}else if(required<=0){
+box.innerHTML=`<span class="metric-label">Required average GPA</span><strong class="good">0.00 GPA</strong><span class="note">Your current quality points are already enough to reach your target.</span>`;
+}else{
+box.innerHTML=`<span class="metric-label">Required average GPA</span><strong class="good">${required.toFixed(3)} / 4.00</strong><span class="note">You need an average GPA of ${required.toFixed(3)} over your remaining ${left.toFixed(1)} credits.<br><br>Highest possible final CGPA: <b>${highest.toFixed(3)}</b>.</span>`;
+}
+}
+
+$("targetCGPA").addEventListener("change",()=>{
+state.target=$("targetCGPA").value;
+refreshCalculations();
+});
+$("degreeCredits").addEventListener("input",()=>{
+state.degreeCredits=Math.max(1,Number($("degreeCredits").value)||1);
+refreshCalculations();
+});
+
+function drawChart(){
+const canvas=$("gpaChart");
+const ctx=canvas.getContext("2d");
+const rect=canvas.getBoundingClientRect();
+if(!rect.width||!rect.height)return;
+const dpr=window.devicePixelRatio||1;
+canvas.width=rect.width*dpr;
+canvas.height=rect.height*dpr;
+ctx.setTransform(dpr,0,0,dpr,0,0);
+const w=rect.width,h=rect.height;
+ctx.clearRect(0,0,w,h);
+const dark=document.body.classList.contains("dark");
+const text=dark?"#cbd5e0":"#718096";
+const grid=dark?"#414b5e":"#cbd5e0";
+const left=36,right=12,top=20,bottom=32;
+const cw=w-left-right,ch=h-top-bottom;
+ctx.font="11px Arial";
+ctx.textAlign="right";
+for(let n=0;n<=4;n++){
+const y=top+ch-(n/4)*ch;
+ctx.beginPath();ctx.strokeStyle=grid;
+ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+ctx.fillStyle=text;ctx.fillText(n.toFixed(1),left-8,y);
+}
+const points=state.semesters.map((_,i)=>({i,g:calculateSemester(i).gpa})).filter(p=>p.g!==null);
+const x=i=>left+i/7*cw;
+const y=g=>top+ch-g/4*ch;
+if(!points.length){
+ctx.fillStyle=text;ctx.textAlign="center";
+ctx.fillText("Add semester grades to see your GPA graph",w/2,h/2);
+return;
+}
+ctx.beginPath();ctx.strokeStyle="#667eea";ctx.lineWidth=3;
+points.forEach((p,i)=>i?ctx.lineTo(x(p.i),y(p.g)):ctx.moveTo(x(p.i),y(p.g)));
+ctx.stroke();
+points.forEach(p=>{
+ctx.beginPath();ctx.arc(x(p.i),y(p.g),5,0,Math.PI*2);
+ctx.fillStyle="#667eea";ctx.fill();
+ctx.fillStyle=text;ctx.textAlign="center";ctx.font="bold 10px Arial";
+ctx.fillText(p.g.toFixed(2),x(p.i),y(p.g)-13);
+});
+ctx.font="10px Arial";
+for(let i=0;i<8;i++){
+ctx.fillStyle=text;ctx.textAlign="center";
+ctx.fillText("S"+(i+1),x(i),h-10);
+}
+}
+
+function renderGradeTable(){
+$("gradeTable").innerHTML=grades.map(g=>`<tr><td>${g.min}–${g.max}</td><td><b>${g.grade}</b></td><td>${g.point.toFixed(2)}</td></tr>`).join("");
+}
+
+function applyTheme(){
+document.body.classList.toggle("dark",state.dark);
+$("darkButton").textContent=state.dark?"☀️ Light":"🌙 Dark";
+drawChart();
+}
+
+$("darkButton").addEventListener("click",()=>{
+state.dark=!state.dark;
+applyTheme();
+saveData();
+});
+
+$("exportData").addEventListener("click",()=>{
+const blob=new Blob([JSON.stringify({app:"USJ GPA Calculator",data:state},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download="USJ-GPA-Backup.json";a.click();
+URL.revokeObjectURL(url);
+});
+
+$("importData").addEventListener("click",()=>$("importFile").click());
+
+$("importFile").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const parsed=JSON.parse(await file.text());
+const incoming=parsed.data||parsed;
+if(!Array.isArray(incoming.semesters))throw new Error("Invalid");
+if(!confirm("Replace current data with this backup?"))return;
+state.semesters=Array.from({length:8},(_,i)=>
+Array.isArray(incoming.semesters[i])?incoming.semesters[i].map(s=>({
+id:s.id||"sub_"+Date.now()+"_"+Math.random().toString(36).slice(2),
+name:String(s.name||""),credits:Math.max(0,Number(s.credits)||0),
+marks:s.marks??"",grade:grades.some(g=>g.grade===s.grade)?s.grade:""
+})):[]);
+state.selected=Math.max(0,Math.min(7,Number(incoming.selected)||0));
+state.dark=!!incoming.dark;
+state.degreeCredits=Math.max(1,Number(incoming.degreeCredits)||120);
+state.target=["4.00","3.70","3.30","3.00"].includes(String(incoming.target))?String(incoming.target):"3.70";
+renderAll();
+}catch(err){alert("Invalid backup file.");}
+e.target.value="";
+});
+
+$("resetAll").addEventListener("click",()=>{
+if(!confirm("Permanently delete all saved GPA data?"))return;
+state.semesters=Array.from({length:8},()=>[]);
+state.selected=0;state.dark=false;state.degreeCredits=120;state.target="3.70";
+renderAll();
+});
+
+function renderAll(){
+$("selectedSemester").textContent="Semester "+(state.selected+1);
+$("degreeCredits").value=state.degreeCredits;
+$("targetCGPA").value=state.target;
+renderSubjects();
+renderGradeTable();
+refreshCalculations();
+applyTheme();
+}
+
+loadData();
+renderAll();
+window.addEventListener("resize",drawChart);
+</script>
+</body>
+</html>
